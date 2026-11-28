@@ -1,0 +1,2666 @@
+{
+  "id": "88dc0f78-57d5-474d-8b3b-1118741ae1f4",
+  "revision": 0,
+  "last_node_id": 147,
+  "last_link_id": 312,
+  "nodes": [
+    {
+      "id": 33,
+      "type": "MarkdownNote",
+      "pos": [
+        -1220,
+        10
+      ],
+      "size": [
+        600,
+        1300
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [],
+      "title": "Model links",
+      "properties": {},
+      "widgets_values": [
+        "## pi-H3 FL2VA\n\nThis is an FL2VA (first-last-frame to video and audio) workflow. It generates a video with synchronized audio from a text prompt, optionally conditioned on a first frame, a last frame, or both.\n\n## Model links\n\n**Base model**\n\n- Download [minimax_h3_fl2va_pruned_int8_convrot.safetensors](https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/diffusion_models/minimax_h3_fl2va_pruned_int8_convrot.safetensors) and save it to\n<br>`models/diffusion_models/minimax_h3_fl2va_pruned_int8_convrot.safetensors`\n\n**pi-H3 adapters**\n\n- Download [pi_h3_2step_adapter/diffusion_pytorch_model.safetensors](https://huggingface.co/Lakonik/pi-H3/resolve/main/pi_h3_2step_adapter/diffusion_pytorch_model.safetensors) and save it to \n<br>`models/loras/pi_h3_2step_adapter.safetensors`\n\n- Download [pi_h3_4step_adapter/diffusion_pytorch_model.safetensors](https://huggingface.co/Lakonik/pi-H3/resolve/main/pi_h3_4step_adapter/diffusion_pytorch_model.safetensors) and save it to \n<br>`models/loras/pi_h3_4step_adapter.safetensors`\n\n**Text encoder**\n\n- Download [qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors](https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/text_encoders/qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors) and save it to\n<br>`models/text_encoders/qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors`\n\n**VAE**\n\n- Download [minimax_h3_video_vae_int8_convrot.safetensors](https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/vae/minimax_h3_video_vae_int8_convrot.safetensors) and save it to\n<br>`models/vae/minimax_h3_video_vae_int8_convrot.safetensors`\n\n  The video VAE only encodes the first and last frames, and decodes the video in the workflow without DWD.\n\n- Download [minimax_h3_audio_vae_fp32.safetensors](https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/vae/minimax_h3_audio_vae_fp32.safetensors) and save it to\n<br>`models/vae/minimax_h3_audio_vae_fp32.safetensors`\n\n**Model Storage Location**\n\n```\n📂 ComfyUI/\n├── 📂 models/\n│   ├── 📂 diffusion_models/\n│   │   └── minimax_h3_fl2va_pruned_int8_convrot.safetensors\n│   ├── 📂 loras/\n│   │   ├── pi_h3_2step_adapter.safetensors\n│   │   └── pi_h3_4step_adapter.safetensors\n│   ├── 📂 vae/\n│   │   ├── minimax_h3_video_vae_int8_convrot.safetensors\n│   │   └── minimax_h3_audio_vae_fp32.safetensors\n│   └── 📂 text_encoders/\n│       └── qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors\n```\n\n## Sampler steps\n\n`steps` on `pi-H3 Adapter (2 or 4 steps)` selects the adapter and its recommended `max_raw_t` (0.93 for 2 steps, 0.96 for 4 steps). `final_step_size_scale` is 0.6. `ModelSamplingMiniMaxH3` sets the video and audio shifts (12 and 3 by default).\n\n## Sparse attention\n\n`Patch Sol-Attn` (Kijai's BF16 Sol-Attn) speeds up sampling. It comes from [ComfyUI-SolAttn_triton](https://github.com/kijai/ComfyUI-SolAttn_triton): clone it into `custom_nodes` (it needs Triton; on Windows, `triton-windows`). Bypass it to use dense attention."
+      ],
+      "color": "#432",
+      "bgcolor": "#653"
+    },
+    {
+      "id": 7,
+      "type": "KSamplerSelect",
+      "pos": [
+        680,
+        160
+      ],
+      "size": [
+        270,
+        60
+      ],
+      "flags": {},
+      "order": 1,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "SAMPLER",
+          "type": "SAMPLER",
+          "links": [
+            246
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "KSamplerSelect"
+      },
+      "widgets_values": [
+        "euler"
+      ]
+    },
+    {
+      "id": 19,
+      "type": "MiniMaxH3SigmaShift",
+      "pos": [
+        670,
+        270
+      ],
+      "size": [
+        280,
+        90
+      ],
+      "flags": {},
+      "order": 24,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "model",
+          "type": "MODEL",
+          "link": 46
+        }
+      ],
+      "outputs": [
+        {
+          "name": "MODEL",
+          "type": "MODEL",
+          "links": [
+            132
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "MiniMaxH3SigmaShift"
+      },
+      "widgets_values": [
+        12,
+        3
+      ]
+    },
+    {
+      "id": 8,
+      "type": "pi-Flow Scheduler",
+      "pos": [
+        680,
+        710
+      ],
+      "size": [
+        270,
+        130
+      ],
+      "flags": {},
+      "order": 26,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "model",
+          "type": "MODEL",
+          "link": 135
+        },
+        {
+          "name": "steps",
+          "type": "INT",
+          "widget": {
+            "name": "steps"
+          },
+          "link": 44
+        },
+        {
+          "name": "max_raw_t",
+          "type": "FLOAT",
+          "widget": {
+            "name": "max_raw_t"
+          },
+          "link": 45
+        }
+      ],
+      "outputs": [
+        {
+          "name": "SIGMAS",
+          "type": "SIGMAS",
+          "links": [
+            247
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "pi-Flow Scheduler"
+      },
+      "widgets_values": [
+        2,
+        0,
+        0.93,
+        0.6
+      ]
+    },
+    {
+      "id": 66,
+      "type": "BlockSparseAttention",
+      "pos": [
+        680,
+        410
+      ],
+      "size": [
+        270,
+        250
+      ],
+      "flags": {},
+      "order": 25,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "model",
+          "type": "MODEL",
+          "link": 132
+        }
+      ],
+      "outputs": [
+        {
+          "name": "model",
+          "type": "MODEL",
+          "links": [
+            135,
+            242
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "BlockSparseAttention"
+      },
+      "widgets_values": [
+        "sol-attn",
+        1.3,
+        0,
+        1,
+        "",
+        12288,
+        256,
+        "exact_kv_and_rows",
+        false
+      ]
+    },
+    {
+      "id": 21,
+      "type": "LoadImage",
+      "pos": [
+        -10,
+        1090
+      ],
+      "size": [
+        230,
+        320
+      ],
+      "flags": {},
+      "order": 2,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            248
+          ]
+        },
+        {
+          "name": "MASK",
+          "type": "MASK",
+          "links": null
+        }
+      ],
+      "title": "First frame",
+      "properties": {
+        "Node name for S&R": "LoadImage"
+      },
+      "widgets_values": [
+        "pasted/image (186).png",
+        "image"
+      ],
+      "color": "#232",
+      "bgcolor": "#353"
+    },
+    {
+      "id": 22,
+      "type": "LoadImage",
+      "pos": [
+        -10,
+        1450
+      ],
+      "size": [
+        230,
+        320
+      ],
+      "flags": {},
+      "order": 3,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            274
+          ]
+        },
+        {
+          "name": "MASK",
+          "type": "MASK",
+          "links": null
+        }
+      ],
+      "title": "Last frame",
+      "properties": {
+        "Node name for S&R": "LoadImage"
+      },
+      "widgets_values": [
+        "pasted/image (187).png",
+        "image"
+      ],
+      "color": "#232",
+      "bgcolor": "#353"
+    },
+    {
+      "id": 139,
+      "type": "LoadImage",
+      "pos": [
+        1780,
+        1100
+      ],
+      "size": [
+        230,
+        320
+      ],
+      "flags": {},
+      "order": 4,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            288
+          ]
+        },
+        {
+          "name": "MASK",
+          "type": "MASK",
+          "links": null
+        }
+      ],
+      "title": "First frame",
+      "properties": {
+        "Node name for S&R": "LoadImage"
+      },
+      "widgets_values": [
+        "pasted/image (186).png",
+        "image"
+      ],
+      "color": "#232",
+      "bgcolor": "#353"
+    },
+    {
+      "id": 145,
+      "type": "LoadImage",
+      "pos": [
+        2680,
+        1110
+      ],
+      "size": [
+        230,
+        320
+      ],
+      "flags": {},
+      "order": 5,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            293
+          ]
+        },
+        {
+          "name": "MASK",
+          "type": "MASK",
+          "links": null
+        }
+      ],
+      "title": "First frame",
+      "properties": {
+        "Node name for S&R": "LoadImage"
+      },
+      "widgets_values": [
+        "pasted/image (186).png",
+        "image"
+      ],
+      "color": "#232",
+      "bgcolor": "#353"
+    },
+    {
+      "id": 42,
+      "type": "CustomResolutionSelector",
+      "pos": [
+        350,
+        20
+      ],
+      "size": [
+        270,
+        200
+      ],
+      "flags": {},
+      "order": 6,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "width",
+          "type": "INT",
+          "links": [
+            302
+          ]
+        },
+        {
+          "name": "height",
+          "type": "INT",
+          "links": [
+            303
+          ]
+        },
+        {
+          "name": "megapixels",
+          "type": "FLOAT",
+          "links": null
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "CustomResolutionSelector"
+      },
+      "widgets_values": [
+        "5:8 portrait",
+        "0.4",
+        32,
+        ""
+      ],
+      "color": "#232",
+      "bgcolor": "#353"
+    },
+    {
+      "id": 138,
+      "type": "LoadImage",
+      "pos": [
+        1780,
+        1470
+      ],
+      "size": [
+        230,
+        320
+      ],
+      "flags": {},
+      "order": 7,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            290,
+            294
+          ]
+        },
+        {
+          "name": "MASK",
+          "type": "MASK",
+          "links": null
+        }
+      ],
+      "title": "Last frame",
+      "properties": {
+        "Node name for S&R": "LoadImage"
+      },
+      "widgets_values": [
+        "pasted/image (190).png",
+        "image"
+      ],
+      "color": "#232",
+      "bgcolor": "#353"
+    },
+    {
+      "id": 143,
+      "type": "LoadImage",
+      "pos": [
+        2680,
+        1480
+      ],
+      "size": [
+        230,
+        320
+      ],
+      "flags": {},
+      "order": 8,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            295
+          ]
+        },
+        {
+          "name": "MASK",
+          "type": "MASK",
+          "links": null
+        }
+      ],
+      "title": "Last frame",
+      "properties": {
+        "Node name for S&R": "LoadImage"
+      },
+      "widgets_values": [
+        "pasted/image (190).png",
+        "image"
+      ],
+      "color": "#232",
+      "bgcolor": "#353"
+    },
+    {
+      "id": 105,
+      "type": "MiniMaxH3LongReferenceSegment",
+      "pos": [
+        340,
+        1090
+      ],
+      "size": [
+        470,
+        710
+      ],
+      "flags": {},
+      "order": 19,
+      "mode": 0,
+      "inputs": [
+        {
+          "label": "ref_image_0",
+          "name": "ref_images.ref_image_0",
+          "shape": 7,
+          "type": "IMAGE",
+          "link": 248
+        },
+        {
+          "label": "ref_image_1",
+          "name": "ref_images.ref_image_1",
+          "shape": 7,
+          "type": "IMAGE",
+          "link": 274
+        },
+        {
+          "label": "ref_image_2",
+          "name": "ref_images.ref_image_2",
+          "shape": 7,
+          "type": "IMAGE",
+          "link": 275
+        },
+        {
+          "label": "ref_image_3",
+          "name": "ref_images.ref_image_3",
+          "shape": 7,
+          "type": "IMAGE",
+          "link": null
+        },
+        {
+          "label": "ref_video_0",
+          "name": "ref_videos.ref_video_0",
+          "shape": 7,
+          "type": "IMAGE",
+          "link": null
+        },
+        {
+          "label": "ref_video_audio_0",
+          "name": "ref_video_audios.ref_video_audio_0",
+          "shape": 7,
+          "type": "AUDIO",
+          "link": null
+        },
+        {
+          "label": "ref_audio_0",
+          "name": "ref_audios.ref_audio_0",
+          "shape": 7,
+          "type": "AUDIO",
+          "link": null
+        },
+        {
+          "name": "length",
+          "type": "INT",
+          "widget": {
+            "name": "length"
+          },
+          "link": 305
+        }
+      ],
+      "outputs": [
+        {
+          "name": "segment",
+          "type": "MINIMAX_H3_LONG_REFERENCE_SEGMENT_V2",
+          "links": [
+            239
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "MiniMaxH3LongReferenceSegment"
+      },
+      "widgets_values": [
+        "[subject_definitions]\n<Subject 1> is the young woman in <Picture 1>. The shot starts in the location in <Picture 2> and ends in the location in <Picture 3>.\n\n[summary]\n[reference generation] The target video is a 15-second single continuous selfie shot with no cuts. <Subject 1>, defined by <Picture 1>, holds the camera at arm's length and films herself while singing, starting in the living room in <Picture 2>: she walks through the room toward the entrance, opens the front door with her free hand and steps out into the morning light, ending on the residential street in <Picture 3>, just outside her door with the street behind her. Her mouth moves with the song from the first frame to the last, and the camera bobs gently with her steps the whole way.\n\n[detailed_description]\n[Shot 1] She faces the camera at arm's length, singing with an easy smile, the sunlit living room from <Picture 2> behind her. She walks forward through the room, the sofa and table gliding past behind her, and crosses to the entrance hall. With her free hand she pulls the front door open; daylight floods in around her. She steps down and out onto the doorstep, turns fully back to the camera, and finishes standing outside her front door, the quiet street from <Picture 3> behind her, still singing.\n\n[overall_soundscape]\nHer singing voice carries the whole shot, a bright, cheerful pop melody. Under it: soft footsteps on the wooden floor, the click and swing of the front door, and as the door opens, birdsong and faint distant traffic swelling in.\n\n[non_diegetic_music]\nNone. The only music is her own singing.",
+        124,
+        "max"
+      ]
+    },
+    {
+      "id": 140,
+      "type": "MiniMaxH3LongReferenceSegment",
+      "pos": [
+        2130,
+        1100
+      ],
+      "size": [
+        470,
+        690
+      ],
+      "flags": {},
+      "order": 21,
+      "mode": 0,
+      "inputs": [
+        {
+          "label": "ref_image_0",
+          "name": "ref_images.ref_image_0",
+          "shape": 7,
+          "type": "IMAGE",
+          "link": 288
+        },
+        {
+          "label": "ref_image_1",
+          "name": "ref_images.ref_image_1",
+          "shape": 7,
+          "type": "IMAGE",
+          "link": 289
+        },
+        {
+          "label": "ref_image_2",
+          "name": "ref_images.ref_image_2",
+          "shape": 7,
+          "type": "IMAGE",
+          "link": 290
+        },
+        {
+          "label": "ref_image_3",
+          "name": "ref_images.ref_image_3",
+          "shape": 7,
+          "type": "IMAGE",
+          "link": null
+        },
+        {
+          "label": "ref_video_0",
+          "name": "ref_videos.ref_video_0",
+          "shape": 7,
+          "type": "IMAGE",
+          "link": null
+        },
+        {
+          "label": "ref_video_audio_0",
+          "name": "ref_video_audios.ref_video_audio_0",
+          "shape": 7,
+          "type": "AUDIO",
+          "link": null
+        },
+        {
+          "label": "ref_audio_0",
+          "name": "ref_audios.ref_audio_0",
+          "shape": 7,
+          "type": "AUDIO",
+          "link": null
+        },
+        {
+          "name": "length",
+          "type": "INT",
+          "widget": {
+            "name": "length"
+          },
+          "link": 307
+        }
+      ],
+      "outputs": [
+        {
+          "name": "segment",
+          "type": "MINIMAX_H3_LONG_REFERENCE_SEGMENT_V2",
+          "links": [
+            300
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "MiniMaxH3LongReferenceSegment"
+      },
+      "widgets_values": [
+        "[subject_definitions]\n<Subject 1> is the young woman in <Picture 1>. The shot starts in the location in <Picture 2> and ends in the location in <Picture 3>.\n\n[summary]\n[reference generation] The target video is a 15-second single continuous selfie shot with no cuts. <Subject 1>, defined by <Picture 1>, holds the camera at arm's length and films herself while singing, waiting beside the bus stop in <Picture 2>: a city bus rolls in over her shoulder and stops at the curb, the doors hiss open, and she steps forward and climbs aboard, the camera dipping and rising with the steps, ending just inside the bus with the interior from <Picture 3> behind her. She never stops singing, and her mouth moves with the song from start to finish.\n\n[detailed_description]\n[Shot 1] She stands by the bus stop sign facing the camera, singing, the empty road behind her. An engine grows louder; she glances back with a pleased look as the bus slides into frame behind her and brakes to a stop at the curb. The doors fold open with a hiss. She steps up the two steps, the camera bobbing down and up with her, passes the fare box, and turns to face the camera again inside the bus, the interior from <Picture 3> around her, still singing.\n\n[overall_soundscape]\nHer singing voice, the same bright pop melody, throughout. A bus engine approaching and idling, a soft brake squeal, the hiss of the doors, her steps on the metal stairs, then the enclosed hum of the bus interior under her voice.\n\n[non_diegetic_music]\nNone. The only music is her own singing.",
+        124,
+        "max"
+      ]
+    },
+    {
+      "id": 144,
+      "type": "MiniMaxH3LongReferenceSegment",
+      "pos": [
+        3010,
+        1110
+      ],
+      "size": [
+        460,
+        690
+      ],
+      "flags": {},
+      "order": 22,
+      "mode": 0,
+      "inputs": [
+        {
+          "label": "ref_image_0",
+          "name": "ref_images.ref_image_0",
+          "shape": 7,
+          "type": "IMAGE",
+          "link": 293
+        },
+        {
+          "label": "ref_image_1",
+          "name": "ref_images.ref_image_1",
+          "shape": 7,
+          "type": "IMAGE",
+          "link": 294
+        },
+        {
+          "label": "ref_image_2",
+          "name": "ref_images.ref_image_2",
+          "shape": 7,
+          "type": "IMAGE",
+          "link": 295
+        },
+        {
+          "label": "ref_image_3",
+          "name": "ref_images.ref_image_3",
+          "shape": 7,
+          "type": "IMAGE",
+          "link": null
+        },
+        {
+          "label": "ref_video_0",
+          "name": "ref_videos.ref_video_0",
+          "shape": 7,
+          "type": "IMAGE",
+          "link": null
+        },
+        {
+          "label": "ref_video_audio_0",
+          "name": "ref_video_audios.ref_video_audio_0",
+          "shape": 7,
+          "type": "AUDIO",
+          "link": null
+        },
+        {
+          "label": "ref_audio_0",
+          "name": "ref_audios.ref_audio_0",
+          "shape": 7,
+          "type": "AUDIO",
+          "link": null
+        },
+        {
+          "name": "length",
+          "type": "INT",
+          "widget": {
+            "name": "length"
+          },
+          "link": 308
+        }
+      ],
+      "outputs": [
+        {
+          "name": "segment",
+          "type": "MINIMAX_H3_LONG_REFERENCE_SEGMENT_V2",
+          "links": [
+            301
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "MiniMaxH3LongReferenceSegment"
+      },
+      "widgets_values": [
+        "[subject_definitions]\n<Subject 1> is the young woman in <Picture 1>. The shot starts in the bus interior in <Picture 2> and ends in the same interior in <Picture 3>, with her seated by the window.\n\n[summary]\n[reference generation] The target video is a 15-second single continuous selfie shot with no cuts. <Subject 1>, defined by <Picture 1>, holds the camera at arm's length and films herself inside the moving bus in <Picture 2>: she walks a few steps down the aisle, sits down in a window seat, and settles in, singing more softly now, while the town slides past the window beside her. She ends seated in the interior in <Picture 3>, smiling into the camera as the bus rolls on. Her mouth moves with the song the whole time, and the camera sways gently with the motion of the bus.\n\n[detailed_description]\n[Shot 1] Just inside the bus, she moves down the aisle, one hand brushing a hanging strap, the rows of seats passing behind her and the camera swaying with the bus. She slips into a window seat; the seat dips as she sits. Leaning slightly toward the window light, she keeps singing, quieter, the streets and houses streaming past the glass over her shoulder. In the last beat she turns a soft smile to the camera.\n\n[overall_soundscape]\nHer singing voice, the same bright pop melody, softer and closer now. The low hum of the bus engine, road noise, the rustle of her sitting down, and once, faintly, a next-stop chime.\n\n[non_diegetic_music]\nNone. The only music is her own singing.",
+        124,
+        "max"
+      ]
+    },
+    {
+      "id": 103,
+      "type": "MiniMaxH3LongReferenceSamplerV2",
+      "pos": [
+        2670,
+        -20
+      ],
+      "size": [
+        370,
+        682
+      ],
+      "flags": {},
+      "order": 27,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "model",
+          "type": "MODEL",
+          "link": 242
+        },
+        {
+          "name": "clip",
+          "type": "CLIP",
+          "link": 243
+        },
+        {
+          "name": "vae",
+          "type": "VAE",
+          "link": 244
+        },
+        {
+          "name": "audio_vae",
+          "type": "VAE",
+          "link": 245
+        },
+        {
+          "name": "sampler",
+          "type": "SAMPLER",
+          "link": 246
+        },
+        {
+          "name": "sigmas",
+          "type": "SIGMAS",
+          "link": 247
+        },
+        {
+          "label": "segment_0",
+          "name": "segments.segment_0",
+          "type": "MINIMAX_H3_LONG_REFERENCE_SEGMENT_V2",
+          "link": 239
+        },
+        {
+          "label": "segment_1",
+          "name": "segments.segment_1",
+          "shape": 7,
+          "type": "MINIMAX_H3_LONG_REFERENCE_SEGMENT_V2",
+          "link": 299
+        },
+        {
+          "label": "segment_2",
+          "name": "segments.segment_2",
+          "shape": 7,
+          "type": "MINIMAX_H3_LONG_REFERENCE_SEGMENT_V2",
+          "link": 300
+        },
+        {
+          "label": "segment_3",
+          "name": "segments.segment_3",
+          "shape": 7,
+          "type": "MINIMAX_H3_LONG_REFERENCE_SEGMENT_V2",
+          "link": 301
+        },
+        {
+          "label": "segment_4",
+          "name": "segments.segment_4",
+          "shape": 7,
+          "type": "MINIMAX_H3_LONG_REFERENCE_SEGMENT_V2",
+          "link": null
+        },
+        {
+          "name": "initial_latent",
+          "shape": 7,
+          "type": "LATENT",
+          "link": null
+        },
+        {
+          "name": "width",
+          "type": "INT",
+          "widget": {
+            "name": "width"
+          },
+          "link": 302
+        },
+        {
+          "name": "height",
+          "type": "INT",
+          "widget": {
+            "name": "height"
+          },
+          "link": 303
+        },
+        {
+          "name": "noise_seed",
+          "type": "INT",
+          "widget": {
+            "name": "noise_seed"
+          },
+          "link": 304
+        }
+      ],
+      "outputs": [
+        {
+          "name": "video",
+          "type": "VIDEO",
+          "links": [
+            241
+          ]
+        },
+        {
+          "name": "last_latent",
+          "type": "LATENT",
+          "links": null
+        },
+        {
+          "name": "master_path",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "name": "segment_count",
+          "type": "INT",
+          "links": null
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "MiniMaxH3LongReferenceSamplerV2"
+      },
+      "widgets_values": [
+        1344,
+        768,
+        "22",
+        4,
+        "randomize",
+        "h3_long_video_v2",
+        false,
+        -1,
+        18
+      ]
+    },
+    {
+      "id": 109,
+      "type": "LoadImage",
+      "pos": [
+        -10,
+        1820
+      ],
+      "size": [
+        230,
+        320
+      ],
+      "flags": {},
+      "order": 9,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            275,
+            310
+          ]
+        },
+        {
+          "name": "MASK",
+          "type": "MASK",
+          "links": null
+        }
+      ],
+      "title": "Last frame",
+      "properties": {
+        "Node name for S&R": "LoadImage"
+      },
+      "widgets_values": [
+        "pasted/image (188).png",
+        "image"
+      ],
+      "color": "#232",
+      "bgcolor": "#353"
+    },
+    {
+      "id": 136,
+      "type": "LoadImage",
+      "pos": [
+        900,
+        1460
+      ],
+      "size": [
+        230,
+        320
+      ],
+      "flags": {},
+      "order": 10,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            289,
+            311
+          ]
+        },
+        {
+          "name": "MASK",
+          "type": "MASK",
+          "links": null
+        }
+      ],
+      "title": "Last frame",
+      "properties": {
+        "Node name for S&R": "LoadImage"
+      },
+      "widgets_values": [
+        "pasted/image (189).png",
+        "image"
+      ],
+      "color": "#232",
+      "bgcolor": "#353"
+    },
+    {
+      "id": 137,
+      "type": "MiniMaxH3LongReferenceSegment",
+      "pos": [
+        1250,
+        1090
+      ],
+      "size": [
+        460,
+        700
+      ],
+      "flags": {},
+      "order": 20,
+      "mode": 0,
+      "inputs": [
+        {
+          "label": "ref_image_0",
+          "name": "ref_images.ref_image_0",
+          "shape": 7,
+          "type": "IMAGE",
+          "link": 309
+        },
+        {
+          "label": "ref_image_1",
+          "name": "ref_images.ref_image_1",
+          "shape": 7,
+          "type": "IMAGE",
+          "link": 310
+        },
+        {
+          "label": "ref_image_2",
+          "name": "ref_images.ref_image_2",
+          "shape": 7,
+          "type": "IMAGE",
+          "link": 311
+        },
+        {
+          "label": "ref_image_3",
+          "name": "ref_images.ref_image_3",
+          "shape": 7,
+          "type": "IMAGE",
+          "link": null
+        },
+        {
+          "label": "ref_video_0",
+          "name": "ref_videos.ref_video_0",
+          "shape": 7,
+          "type": "IMAGE",
+          "link": null
+        },
+        {
+          "label": "ref_video_audio_0",
+          "name": "ref_video_audios.ref_video_audio_0",
+          "shape": 7,
+          "type": "AUDIO",
+          "link": null
+        },
+        {
+          "label": "ref_audio_0",
+          "name": "ref_audios.ref_audio_0",
+          "shape": 7,
+          "type": "AUDIO",
+          "link": null
+        },
+        {
+          "name": "length",
+          "type": "INT",
+          "widget": {
+            "name": "length"
+          },
+          "link": 306
+        }
+      ],
+      "outputs": [
+        {
+          "name": "segment",
+          "type": "MINIMAX_H3_LONG_REFERENCE_SEGMENT_V2",
+          "links": [
+            299
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "MiniMaxH3LongReferenceSegment"
+      },
+      "widgets_values": [
+        "[subject_definitions]\n<Subject 1> is the young woman in <Picture 1>. The shot starts in the location in <Picture 2> and ends in the location in <Picture 3>.\n\n[summary]\n[reference generation] The target video is a 15-second single continuous selfie shot with no cuts. <Subject 1>, defined by <Picture 1>, holds the camera at arm's length and films herself while singing, starting on the residential street in <Picture 2> just outside her home: she walks along the sidewalk with the houses and utility poles streaming past behind her, the bus stop in <Picture 3> grows closer ahead over her shoulder, and she slows to a stop beside its sign, where she waits, still singing, glancing down the road for the bus. Her mouth moves with the song the whole time, and the camera bobs gently with her steps, settling as she stops.\n\n[detailed_description]\n[Shot 1] She walks along the street at an easy pace, singing, gates, hedges and a vending machine sliding past behind her. The bus stop from <Picture 3> appears small over her shoulder and grows as she nears it. She eases her pace, stops beside the sign, shifts her weight, looks down the road with an expectant smile, then back into the camera, singing on as she waits.\n\n[overall_soundscape]\nHer singing voice, the same bright pop melody, over her footsteps on the pavement, a light breeze, birdsong and distant traffic. The footsteps fade out as she stops; the street stays quiet around her voice.\n\n[non_diegetic_music]\nNone. The only music is her own singing.",
+        124,
+        "max"
+      ]
+    },
+    {
+      "id": 134,
+      "type": "LoadImage",
+      "pos": [
+        900,
+        1090
+      ],
+      "size": [
+        230,
+        320
+      ],
+      "flags": {},
+      "order": 11,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            309
+          ]
+        },
+        {
+          "name": "MASK",
+          "type": "MASK",
+          "links": null
+        }
+      ],
+      "title": "First frame",
+      "properties": {
+        "Node name for S&R": "LoadImage"
+      },
+      "widgets_values": [
+        "pasted/image (186).png",
+        "image"
+      ],
+      "color": "#232",
+      "bgcolor": "#353"
+    },
+    {
+      "id": 5,
+      "type": "VAELoader",
+      "pos": [
+        30,
+        900
+      ],
+      "size": [
+        280,
+        60
+      ],
+      "flags": {},
+      "order": 12,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "VAE",
+          "type": "VAE",
+          "links": [
+            245
+          ]
+        }
+      ],
+      "title": "Load VAE (audio)",
+      "properties": {
+        "Node name for S&R": "VAELoader"
+      },
+      "widgets_values": [
+        "minimax\\minimax_h3_audio_vae_fp32.safetensors"
+      ],
+      "color": "#232",
+      "bgcolor": "#353"
+    },
+    {
+      "id": 4,
+      "type": "VAELoader",
+      "pos": [
+        30,
+        790
+      ],
+      "size": [
+        280,
+        60
+      ],
+      "flags": {},
+      "order": 13,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "VAE",
+          "type": "VAE",
+          "links": [
+            244
+          ]
+        }
+      ],
+      "title": "Load VAE (video)",
+      "properties": {
+        "Node name for S&R": "VAELoader"
+      },
+      "widgets_values": [
+        "minimax\\minimax_h3_sol_vae_int8_convrot.safetensors"
+      ],
+      "color": "#232",
+      "bgcolor": "#353"
+    },
+    {
+      "id": 17,
+      "type": "LoraLoaderModelOnly",
+      "pos": [
+        30,
+        260
+      ],
+      "size": [
+        280,
+        90
+      ],
+      "flags": {},
+      "order": 18,
+      "mode": 4,
+      "inputs": [
+        {
+          "name": "model",
+          "type": "MODEL",
+          "link": 131
+        }
+      ],
+      "outputs": [
+        {
+          "name": "MODEL",
+          "type": "MODEL",
+          "links": [
+            43
+          ]
+        }
+      ],
+      "title": "Load LoRA (optional)",
+      "properties": {
+        "Node name for S&R": "LoraLoaderModelOnly"
+      },
+      "widgets_values": [
+        "miniMaxH3\\minimax_h3_fl2v_lightx2v_turbo_4step_v0.1_comfy_resized_avg_rank_21_bf16.safetensors",
+        1
+      ],
+      "color": "#232",
+      "bgcolor": "#353"
+    },
+    {
+      "id": 65,
+      "type": "DiffusionModelLoaderKJ",
+      "pos": [
+        -10,
+        20
+      ],
+      "size": [
+        320,
+        180
+      ],
+      "flags": {},
+      "order": 14,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "extra_state_dict",
+          "shape": 7,
+          "type": "STRING",
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "name": "MODEL",
+          "type": "MODEL",
+          "links": [
+            131
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "DiffusionModelLoaderKJ"
+      },
+      "widgets_values": [
+        "minimax\\minimax_h3_ref2va_pruned_int8_convrot.safetensors",
+        "default",
+        "default",
+        false,
+        "sageattn_qk_int8_pv_fp8_cuda++",
+        true
+      ],
+      "color": "#232",
+      "bgcolor": "#353"
+    },
+    {
+      "id": 87,
+      "type": "CLIPLoader",
+      "pos": [
+        30,
+        620
+      ],
+      "size": [
+        280,
+        110
+      ],
+      "flags": {},
+      "order": 15,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "CLIP",
+          "type": "CLIP",
+          "links": [
+            243
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "CLIPLoader"
+      },
+      "widgets_values": [
+        "minimax\\qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors",
+        "minimax",
+        "default"
+      ],
+      "color": "#232",
+      "bgcolor": "#353"
+    },
+    {
+      "id": 146,
+      "type": "PrimitiveNode",
+      "pos": [
+        680,
+        20
+      ],
+      "size": [
+        260,
+        90
+      ],
+      "flags": {},
+      "order": 16,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "INT",
+          "type": "INT",
+          "widget": {
+            "name": "noise_seed"
+          },
+          "links": [
+            304
+          ]
+        }
+      ],
+      "title": "noise_seed",
+      "properties": {
+        "Run widget replace on values": false
+      },
+      "widgets_values": [
+        4,
+        "increment"
+      ]
+    },
+    {
+      "id": 40,
+      "type": "32703626-ab0e-4f0f-9562-0368de82a11d",
+      "pos": [
+        350,
+        270
+      ],
+      "size": [
+        270,
+        60
+      ],
+      "flags": {},
+      "order": 17,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "label": "length",
+          "name": "INT",
+          "type": "INT",
+          "links": [
+            305,
+            306,
+            307,
+            308
+          ]
+        }
+      ],
+      "title": "Duration",
+      "properties": {
+        "proxyWidgets": [
+          [
+            "31",
+            "value"
+          ]
+        ],
+        "previewExposures": []
+      },
+      "widgets_values": [],
+      "color": "#232",
+      "bgcolor": "#353"
+    },
+    {
+      "id": 39,
+      "type": "799b4c5b-8fb3-4168-95e1-01c22ef56fe8",
+      "pos": [
+        30,
+        410
+      ],
+      "size": [
+        280,
+        160
+      ],
+      "flags": {},
+      "order": 23,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "model",
+          "type": "MODEL",
+          "link": 43
+        }
+      ],
+      "outputs": [
+        {
+          "label": "steps",
+          "name": "INT",
+          "type": "INT",
+          "links": [
+            44
+          ]
+        },
+        {
+          "label": "max_raw_t",
+          "name": "FLOAT",
+          "type": "FLOAT",
+          "links": [
+            45
+          ]
+        },
+        {
+          "label": "model",
+          "name": "output",
+          "type": "MODEL",
+          "links": [
+            46
+          ]
+        }
+      ],
+      "title": "pi-H3 Adapter (2 or 4 steps)",
+      "properties": {
+        "proxyWidgets": [
+          [
+            "36",
+            "value"
+          ],
+          [
+            "2",
+            "adapter_name"
+          ],
+          [
+            "34",
+            "adapter_name"
+          ]
+        ],
+        "previewExposures": []
+      },
+      "widgets_values": [],
+      "color": "#232",
+      "bgcolor": "#353"
+    },
+    {
+      "id": 96,
+      "type": "SaveVideo",
+      "pos": [
+        3110,
+        -20
+      ],
+      "size": [
+        510,
+        960
+      ],
+      "flags": {},
+      "order": 28,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "video",
+          "type": "VIDEO",
+          "link": 241
+        }
+      ],
+      "outputs": [
+        {
+          "name": "video",
+          "type": "VIDEO",
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "SaveVideo"
+      },
+      "widgets_values": [
+        "%date:yyyy%/video/%date:MMdd%/%noise_seed.value%_",
+        "mp4",
+        "h264",
+        "auto",
+        "auto"
+      ]
+    }
+  ],
+  "links": [
+    [
+      43,
+      17,
+      0,
+      39,
+      0,
+      "MODEL"
+    ],
+    [
+      44,
+      39,
+      0,
+      8,
+      1,
+      "INT"
+    ],
+    [
+      45,
+      39,
+      1,
+      8,
+      2,
+      "FLOAT"
+    ],
+    [
+      46,
+      39,
+      2,
+      19,
+      0,
+      "MODEL"
+    ],
+    [
+      131,
+      65,
+      0,
+      17,
+      0,
+      "MODEL"
+    ],
+    [
+      132,
+      19,
+      0,
+      66,
+      0,
+      "MODEL"
+    ],
+    [
+      135,
+      66,
+      0,
+      8,
+      0,
+      "MODEL"
+    ],
+    [
+      239,
+      105,
+      0,
+      103,
+      6,
+      "MINIMAX_H3_LONG_REFERENCE_SEGMENT_V2"
+    ],
+    [
+      241,
+      103,
+      0,
+      96,
+      0,
+      "VIDEO"
+    ],
+    [
+      242,
+      66,
+      0,
+      103,
+      0,
+      "MODEL"
+    ],
+    [
+      243,
+      87,
+      0,
+      103,
+      1,
+      "CLIP"
+    ],
+    [
+      244,
+      4,
+      0,
+      103,
+      2,
+      "VAE"
+    ],
+    [
+      245,
+      5,
+      0,
+      103,
+      3,
+      "VAE"
+    ],
+    [
+      246,
+      7,
+      0,
+      103,
+      4,
+      "SAMPLER"
+    ],
+    [
+      247,
+      8,
+      0,
+      103,
+      5,
+      "SIGMAS"
+    ],
+    [
+      248,
+      21,
+      0,
+      105,
+      0,
+      "IMAGE"
+    ],
+    [
+      274,
+      22,
+      0,
+      105,
+      1,
+      "IMAGE"
+    ],
+    [
+      275,
+      109,
+      0,
+      105,
+      2,
+      "IMAGE"
+    ],
+    [
+      288,
+      139,
+      0,
+      140,
+      0,
+      "IMAGE"
+    ],
+    [
+      289,
+      136,
+      0,
+      140,
+      1,
+      "IMAGE"
+    ],
+    [
+      290,
+      138,
+      0,
+      140,
+      2,
+      "IMAGE"
+    ],
+    [
+      293,
+      145,
+      0,
+      144,
+      0,
+      "IMAGE"
+    ],
+    [
+      294,
+      138,
+      0,
+      144,
+      1,
+      "IMAGE"
+    ],
+    [
+      295,
+      143,
+      0,
+      144,
+      2,
+      "IMAGE"
+    ],
+    [
+      299,
+      137,
+      0,
+      103,
+      7,
+      "MINIMAX_H3_LONG_REFERENCE_SEGMENT_V2"
+    ],
+    [
+      300,
+      140,
+      0,
+      103,
+      8,
+      "MINIMAX_H3_LONG_REFERENCE_SEGMENT_V2"
+    ],
+    [
+      301,
+      144,
+      0,
+      103,
+      9,
+      "MINIMAX_H3_LONG_REFERENCE_SEGMENT_V2"
+    ],
+    [
+      302,
+      42,
+      0,
+      103,
+      12,
+      "INT"
+    ],
+    [
+      303,
+      42,
+      1,
+      103,
+      13,
+      "INT"
+    ],
+    [
+      304,
+      146,
+      0,
+      103,
+      14,
+      "INT"
+    ],
+    [
+      305,
+      40,
+      0,
+      105,
+      7,
+      "INT"
+    ],
+    [
+      306,
+      40,
+      0,
+      137,
+      7,
+      "INT"
+    ],
+    [
+      307,
+      40,
+      0,
+      140,
+      7,
+      "INT"
+    ],
+    [
+      308,
+      40,
+      0,
+      144,
+      7,
+      "INT"
+    ],
+    [
+      309,
+      134,
+      0,
+      137,
+      0,
+      "IMAGE"
+    ],
+    [
+      310,
+      109,
+      0,
+      137,
+      1,
+      "IMAGE"
+    ],
+    [
+      311,
+      136,
+      0,
+      137,
+      2,
+      "IMAGE"
+    ]
+  ],
+  "groups": [
+    {
+      "id": 1,
+      "title": "Step1 - Load models",
+      "bounding": [
+        -20,
+        -50,
+        340,
+        1020
+      ],
+      "color": "#8A8",
+      "flags": {}
+    },
+    {
+      "id": 2,
+      "title": "Step2 - Video size and duration",
+      "bounding": [
+        340,
+        -50,
+        290,
+        400
+      ],
+      "color": "#8A8",
+      "flags": {}
+    },
+    {
+      "id": 4,
+      "title": "Segment",
+      "bounding": [
+        -20,
+        1020,
+        850,
+        1140
+      ],
+      "color": "#8A8",
+      "flags": {}
+    },
+    {
+      "id": 5,
+      "title": "Step4 - Sampling",
+      "bounding": [
+        660,
+        -50,
+        300,
+        900
+      ],
+      "color": "#444",
+      "flags": {}
+    },
+    {
+      "id": 15,
+      "title": "Segment",
+      "bounding": [
+        890,
+        1020,
+        840,
+        780
+      ],
+      "color": "#8A8",
+      "flags": {}
+    },
+    {
+      "id": 16,
+      "title": "Segment",
+      "bounding": [
+        1770,
+        1030,
+        840,
+        770
+      ],
+      "color": "#8A8",
+      "flags": {}
+    },
+    {
+      "id": 17,
+      "title": "Segment",
+      "bounding": [
+        2670,
+        1040,
+        830,
+        770
+      ],
+      "color": "#8A8",
+      "flags": {}
+    }
+  ],
+  "definitions": {
+    "subgraphs": [
+      {
+        "id": "799b4c5b-8fb3-4168-95e1-01c22ef56fe8",
+        "version": 1,
+        "state": {
+          "lastGroupId": 17,
+          "lastNodeId": 147,
+          "lastLinkId": 312,
+          "lastRerouteId": 0
+        },
+        "revision": 0,
+        "config": {},
+        "name": "pi-H3 Adapter",
+        "inputNode": {
+          "id": -10,
+          "bounding": [
+            -158,
+            324,
+            132.626953125,
+            128
+          ]
+        },
+        "outputNode": {
+          "id": -20,
+          "bounding": [
+            1300,
+            304,
+            128,
+            108
+          ]
+        },
+        "inputs": [
+          {
+            "id": "781e3828-7608-4c65-b3c0-a4db275d7483",
+            "name": "model",
+            "type": "MODEL",
+            "linkIds": [
+              1,
+              34
+            ],
+            "localized_name": "model",
+            "pos": [
+              -49.373046875,
+              348
+            ]
+          },
+          {
+            "id": "bdb9af22-3448-4f4a-bfed-133da2744154",
+            "name": "steps",
+            "type": "INT",
+            "linkIds": [
+              47
+            ],
+            "pos": [
+              -49.373046875,
+              368
+            ]
+          },
+          {
+            "id": "0ff34823-5acd-41ce-9072-7984879722e9",
+            "name": "2-step adapter",
+            "type": "COMBO",
+            "linkIds": [
+              48
+            ],
+            "pos": [
+              -49.373046875,
+              388
+            ]
+          },
+          {
+            "id": "08d61ac7-b3be-41b3-9247-8b181d5441d8",
+            "name": "4-step adapter",
+            "type": "COMBO",
+            "linkIds": [
+              49
+            ],
+            "pos": [
+              -49.373046875,
+              408
+            ]
+          }
+        ],
+        "outputs": [
+          {
+            "id": "f02a1b61-dd9d-4c53-b3a7-56942561ed94",
+            "name": "INT",
+            "type": "INT",
+            "linkIds": [
+              41
+            ],
+            "localized_name": "INT",
+            "label": "steps",
+            "pos": [
+              1324,
+              328
+            ]
+          },
+          {
+            "id": "63ac4907-de46-4dcf-9a47-9cf91cadbf38",
+            "name": "FLOAT",
+            "type": "FLOAT",
+            "linkIds": [
+              42
+            ],
+            "localized_name": "FLOAT",
+            "label": "max_raw_t",
+            "pos": [
+              1324,
+              348
+            ]
+          },
+          {
+            "id": "8e98d06e-5449-46a0-846a-3dd22dce6d38",
+            "name": "output",
+            "type": "MODEL",
+            "linkIds": [
+              37
+            ],
+            "localized_name": "output",
+            "label": "model",
+            "pos": [
+              1324,
+              368
+            ]
+          }
+        ],
+        "widgets": [],
+        "nodes": [
+          {
+            "id": 36,
+            "type": "PrimitiveInt",
+            "pos": [
+              970,
+              30
+            ],
+            "size": [
+              270,
+              90
+            ],
+            "flags": {},
+            "order": 3,
+            "mode": 0,
+            "inputs": [
+              {
+                "localized_name": "value",
+                "name": "value",
+                "type": "INT",
+                "widget": {
+                  "name": "value"
+                },
+                "link": 47
+              }
+            ],
+            "outputs": [
+              {
+                "localized_name": "INT",
+                "name": "INT",
+                "type": "INT",
+                "links": [
+                  38,
+                  39,
+                  41
+                ]
+              }
+            ],
+            "title": "Steps (2 or 4)",
+            "properties": {
+              "Node name for S&R": "PrimitiveInt"
+            },
+            "widgets_values": [
+              4,
+              "fixed"
+            ]
+          },
+          {
+            "id": 37,
+            "type": "ComfyMathExpression",
+            "pos": [
+              970,
+              180
+            ],
+            "size": [
+              270,
+              150
+            ],
+            "flags": {},
+            "order": 4,
+            "mode": 0,
+            "inputs": [
+              {
+                "localized_name": "values.a",
+                "name": "values.a",
+                "type": "FLOAT,INT,BOOLEAN",
+                "link": 38
+              },
+              {
+                "label": "b",
+                "localized_name": "values.b",
+                "name": "values.b",
+                "shape": 7,
+                "type": "FLOAT,INT,BOOLEAN",
+                "link": null
+              }
+            ],
+            "outputs": [
+              {
+                "localized_name": "FLOAT",
+                "name": "FLOAT",
+                "type": "FLOAT",
+                "links": null
+              },
+              {
+                "localized_name": "INT",
+                "name": "INT",
+                "type": "INT",
+                "links": null
+              },
+              {
+                "localized_name": "BOOL",
+                "name": "BOOL",
+                "type": "BOOLEAN",
+                "links": [
+                  40
+                ]
+              }
+            ],
+            "title": "4-step adapter?",
+            "properties": {
+              "Node name for S&R": "ComfyMathExpression"
+            },
+            "widgets_values": [
+              "a > 2"
+            ]
+          },
+          {
+            "id": 38,
+            "type": "ComfyMathExpression",
+            "pos": [
+              970,
+              400
+            ],
+            "size": [
+              270,
+              150
+            ],
+            "flags": {},
+            "order": 5,
+            "mode": 0,
+            "inputs": [
+              {
+                "localized_name": "values.a",
+                "name": "values.a",
+                "type": "FLOAT,INT,BOOLEAN",
+                "link": 39
+              },
+              {
+                "label": "b",
+                "localized_name": "values.b",
+                "name": "values.b",
+                "shape": 7,
+                "type": "FLOAT,INT,BOOLEAN",
+                "link": null
+              }
+            ],
+            "outputs": [
+              {
+                "localized_name": "FLOAT",
+                "name": "FLOAT",
+                "type": "FLOAT",
+                "links": [
+                  42
+                ]
+              },
+              {
+                "localized_name": "INT",
+                "name": "INT",
+                "type": "INT",
+                "links": null
+              },
+              {
+                "localized_name": "BOOL",
+                "name": "BOOL",
+                "type": "BOOLEAN",
+                "links": null
+              }
+            ],
+            "title": "max_raw_t",
+            "properties": {
+              "Node name for S&R": "ComfyMathExpression"
+            },
+            "widgets_values": [
+              "0.96 if a > 2 else 0.93"
+            ]
+          },
+          {
+            "id": 35,
+            "type": "ComfySwitchNode",
+            "pos": [
+              30,
+              640
+            ],
+            "size": [
+              270,
+              80
+            ],
+            "flags": {},
+            "order": 2,
+            "mode": 0,
+            "inputs": [
+              {
+                "localized_name": "on_false",
+                "name": "on_false",
+                "shape": 7,
+                "type": "MODEL",
+                "link": 35
+              },
+              {
+                "localized_name": "on_true",
+                "name": "on_true",
+                "shape": 7,
+                "type": "MODEL",
+                "link": 36
+              },
+              {
+                "localized_name": "switch",
+                "name": "switch",
+                "type": "BOOLEAN",
+                "widget": {
+                  "name": "switch"
+                },
+                "link": 40
+              }
+            ],
+            "outputs": [
+              {
+                "localized_name": "output",
+                "name": "output",
+                "type": "MODEL",
+                "links": [
+                  37
+                ]
+              }
+            ],
+            "title": "Adapter for the steps",
+            "properties": {
+              "Node name for S&R": "ComfySwitchNode"
+            },
+            "widgets_values": [
+              false
+            ]
+          },
+          {
+            "id": 2,
+            "type": "Load LakonLab Adapter",
+            "pos": [
+              30,
+              330
+            ],
+            "size": [
+              270,
+              90
+            ],
+            "flags": {},
+            "order": 0,
+            "mode": 0,
+            "inputs": [
+              {
+                "localized_name": "model",
+                "name": "model",
+                "type": "MODEL",
+                "link": 1
+              },
+              {
+                "localized_name": "adapter_name",
+                "name": "adapter_name",
+                "type": "COMBO",
+                "widget": {
+                  "name": "adapter_name"
+                },
+                "link": 48
+              }
+            ],
+            "outputs": [
+              {
+                "localized_name": "MODEL",
+                "name": "MODEL",
+                "type": "MODEL",
+                "links": [
+                  35
+                ]
+              }
+            ],
+            "title": "Load 2-step adapter",
+            "properties": {
+              "Node name for S&R": "Load LakonLab Adapter"
+            },
+            "widgets_values": [
+              "miniMaxH3\\pi_h3_2step_adapter.safetensors",
+              1
+            ]
+          },
+          {
+            "id": 34,
+            "type": "Load LakonLab Adapter",
+            "pos": [
+              30,
+              490
+            ],
+            "size": [
+              270,
+              90
+            ],
+            "flags": {},
+            "order": 1,
+            "mode": 0,
+            "inputs": [
+              {
+                "localized_name": "model",
+                "name": "model",
+                "type": "MODEL",
+                "link": 34
+              },
+              {
+                "localized_name": "adapter_name",
+                "name": "adapter_name",
+                "type": "COMBO",
+                "widget": {
+                  "name": "adapter_name"
+                },
+                "link": 49
+              }
+            ],
+            "outputs": [
+              {
+                "localized_name": "MODEL",
+                "name": "MODEL",
+                "type": "MODEL",
+                "links": [
+                  36
+                ]
+              }
+            ],
+            "title": "Load 4-step adapter",
+            "properties": {
+              "Node name for S&R": "Load LakonLab Adapter"
+            },
+            "widgets_values": [
+              "miniMaxH3\\pi_h3_4step_adapter.safetensors",
+              1
+            ]
+          }
+        ],
+        "groups": [],
+        "links": [
+          {
+            "id": 38,
+            "origin_id": 36,
+            "origin_slot": 0,
+            "target_id": 37,
+            "target_slot": 0,
+            "type": "INT"
+          },
+          {
+            "id": 39,
+            "origin_id": 36,
+            "origin_slot": 0,
+            "target_id": 38,
+            "target_slot": 0,
+            "type": "INT"
+          },
+          {
+            "id": 35,
+            "origin_id": 2,
+            "origin_slot": 0,
+            "target_id": 35,
+            "target_slot": 0,
+            "type": "MODEL"
+          },
+          {
+            "id": 36,
+            "origin_id": 34,
+            "origin_slot": 0,
+            "target_id": 35,
+            "target_slot": 1,
+            "type": "MODEL"
+          },
+          {
+            "id": 40,
+            "origin_id": 37,
+            "origin_slot": 2,
+            "target_id": 35,
+            "target_slot": 2,
+            "type": "BOOLEAN"
+          },
+          {
+            "id": 1,
+            "origin_id": -10,
+            "origin_slot": 0,
+            "target_id": 2,
+            "target_slot": 0,
+            "type": "MODEL"
+          },
+          {
+            "id": 34,
+            "origin_id": -10,
+            "origin_slot": 0,
+            "target_id": 34,
+            "target_slot": 0,
+            "type": "MODEL"
+          },
+          {
+            "id": 41,
+            "origin_id": 36,
+            "origin_slot": 0,
+            "target_id": -20,
+            "target_slot": 0,
+            "type": "INT"
+          },
+          {
+            "id": 42,
+            "origin_id": 38,
+            "origin_slot": 0,
+            "target_id": -20,
+            "target_slot": 1,
+            "type": "FLOAT"
+          },
+          {
+            "id": 37,
+            "origin_id": 35,
+            "origin_slot": 0,
+            "target_id": -20,
+            "target_slot": 2,
+            "type": "MODEL"
+          },
+          {
+            "id": 47,
+            "origin_id": -10,
+            "origin_slot": 1,
+            "target_id": 36,
+            "target_slot": 0,
+            "type": "INT"
+          },
+          {
+            "id": 48,
+            "origin_id": -10,
+            "origin_slot": 2,
+            "target_id": 2,
+            "target_slot": 1,
+            "type": "COMBO"
+          },
+          {
+            "id": 49,
+            "origin_id": -10,
+            "origin_slot": 3,
+            "target_id": 34,
+            "target_slot": 1,
+            "type": "COMBO"
+          }
+        ],
+        "extra": {
+          "pixaromaGroups": []
+        }
+      },
+      {
+        "id": "32703626-ab0e-4f0f-9562-0368de82a11d",
+        "version": 1,
+        "state": {
+          "lastGroupId": 17,
+          "lastNodeId": 147,
+          "lastLinkId": 312,
+          "lastRerouteId": 0
+        },
+        "revision": 0,
+        "config": {},
+        "name": "Frame Count",
+        "inputNode": {
+          "id": -10,
+          "bounding": [
+            282,
+            375,
+            128,
+            68
+          ]
+        },
+        "outputNode": {
+          "id": -20,
+          "bounding": [
+            930,
+            365,
+            128,
+            68
+          ]
+        },
+        "inputs": [
+          {
+            "id": "b1f6965f-994d-4004-966f-3582409ec995",
+            "name": "seconds",
+            "type": "FLOAT",
+            "linkIds": [
+              51
+            ],
+            "pos": [
+              386,
+              399
+            ]
+          }
+        ],
+        "outputs": [
+          {
+            "id": "68f79b07-c244-478b-a5ac-c1e26925b8d8",
+            "name": "INT",
+            "type": "INT",
+            "linkIds": [
+              6
+            ],
+            "localized_name": "INT",
+            "label": "length",
+            "pos": [
+              954,
+              389
+            ]
+          }
+        ],
+        "widgets": [],
+        "nodes": [
+          {
+            "id": 31,
+            "type": "PrimitiveFloat",
+            "pos": [
+              470,
+              250
+            ],
+            "size": [
+              270,
+              60
+            ],
+            "flags": {},
+            "order": 0,
+            "mode": 0,
+            "inputs": [
+              {
+                "localized_name": "value",
+                "name": "value",
+                "type": "FLOAT",
+                "widget": {
+                  "name": "value"
+                },
+                "link": 51
+              }
+            ],
+            "outputs": [
+              {
+                "localized_name": "FLOAT",
+                "name": "FLOAT",
+                "type": "FLOAT",
+                "links": [
+                  33
+                ]
+              }
+            ],
+            "title": "Duration (seconds)",
+            "properties": {
+              "Node name for S&R": "PrimitiveFloat"
+            },
+            "widgets_values": [
+              15
+            ]
+          },
+          {
+            "id": 32,
+            "type": "ComfyMathExpression",
+            "pos": [
+              470,
+              380
+            ],
+            "size": [
+              400,
+              200
+            ],
+            "flags": {},
+            "order": 1,
+            "mode": 0,
+            "inputs": [
+              {
+                "localized_name": "values.a",
+                "name": "values.a",
+                "type": "FLOAT,INT,BOOLEAN",
+                "link": 33
+              },
+              {
+                "label": "b",
+                "localized_name": "values.b",
+                "name": "values.b",
+                "shape": 7,
+                "type": "FLOAT,INT,BOOLEAN",
+                "link": null
+              }
+            ],
+            "outputs": [
+              {
+                "localized_name": "FLOAT",
+                "name": "FLOAT",
+                "type": "FLOAT",
+                "links": null
+              },
+              {
+                "localized_name": "INT",
+                "name": "INT",
+                "type": "INT",
+                "links": [
+                  6
+                ]
+              },
+              {
+                "localized_name": "BOOL",
+                "name": "BOOL",
+                "type": "BOOLEAN",
+                "links": null
+              }
+            ],
+            "title": "Frame count",
+            "properties": {
+              "Node name for S&R": "ComfyMathExpression"
+            },
+            "widgets_values": [
+              "max(5, round(a * 24)) + (5 - (max(5, round(a * 24)) % 17)) % 17"
+            ]
+          }
+        ],
+        "groups": [],
+        "links": [
+          {
+            "id": 33,
+            "origin_id": 31,
+            "origin_slot": 0,
+            "target_id": 32,
+            "target_slot": 0,
+            "type": "FLOAT"
+          },
+          {
+            "id": 6,
+            "origin_id": 32,
+            "origin_slot": 1,
+            "target_id": -20,
+            "target_slot": 0,
+            "type": "INT"
+          },
+          {
+            "id": 51,
+            "origin_id": -10,
+            "origin_slot": 0,
+            "target_id": 31,
+            "target_slot": 0,
+            "type": "FLOAT"
+          }
+        ],
+        "extra": {
+          "pixaromaGroups": []
+        }
+      }
+    ]
+  },
+  "config": {},
+  "extra": {
+    "ds": {
+      "scale": 0.5378268240343691,
+      "offset": [
+        723.5752174043591,
+        314.18134473512623
+      ]
+    },
+    "frontendVersion": "1.45.21",
+    "VHS_latentpreview": false,
+    "VHS_latentpreviewrate": 0,
+    "VHS_MetadataImage": false,
+    "VHS_KeepIntermediate": true
+  },
+  "version": 0.4
+}

@@ -1653,6 +1653,8 @@ class MiniMaxH3LongUpscaleAssemble(io.ComfyNode):
 class MiniMaxH3LongVideoExtension(ComfyExtension):
     @override
     async def get_node_list(self):
+        from .nodes_v2 import MiniMaxH3LongReferenceSamplerV2, MiniMaxH3LongReferenceSegment
+
         return [
             MiniMaxH3LongPromptPlanner,
             MiniMaxH3LongReferenceSampler,
@@ -1661,6 +1663,8 @@ class MiniMaxH3LongVideoExtension(ComfyExtension):
             MiniMaxH3LongSegmentLoad,
             MiniMaxH3LongSegmentSave,
             MiniMaxH3LongUpscaleAssemble,
+            MiniMaxH3LongReferenceSegment,
+            MiniMaxH3LongReferenceSamplerV2,
         ]
 
 
