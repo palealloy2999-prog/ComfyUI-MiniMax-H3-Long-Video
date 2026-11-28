@@ -6,6 +6,8 @@
 
 ## 手動セグメント方式（v2）
 
+<img width="1220" height="745" alt="image" src="https://github.com/user-attachments/assets/83c59e6e-4c4a-45f8-860d-27efafc96b71" />
+
 セグメントごとに **MiniMax H3 Long Reference Segment** を作り、**MiniMax H3 Long Reference Sampler_v2** につなぎます。`segments` ピンは接続に応じて最大10本まで増え、ピン番号順に生成します。1接続につき1回のサンプリングで、プロンプトや再生時間の自動分割は行いません。
 
 参照動画が1〜4フレームの場合は末尾フレームを保持してH3の最小5フレームまで補完します。空の動画では該当セグメントと参照ピンを示してエラーにします。静止画像の参照には `ref_images` を使ってください。

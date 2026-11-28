@@ -6,6 +6,8 @@ Experimental long-form MiniMax H3 reference-video generation for current ComfyUI
 
 ## Manual segments (v2)
 
+<img width="1220" height="745" alt="image" src="https://github.com/user-attachments/assets/83c59e6e-4c4a-45f8-860d-27efafc96b71" />
+
 Connect one **MiniMax H3 Long Reference Segment** per segment to **MiniMax H3 Long Reference Sampler_v2**. The `segments` pins grow dynamically up to 10 connections and execute in numeric pin order. Each connected segment performs exactly one sampling pass; prompts and durations are never automatically split.
 
 Reference videos containing 1–4 frames are extended to H3's five-frame minimum by holding their last frame. Empty videos report the segment and reference pin that needs a nonempty input. For a still-image reference, use `ref_images`.
