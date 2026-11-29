@@ -5,30 +5,6 @@
   "last_link_id": 312,
   "nodes": [
     {
-      "id": 33,
-      "type": "MarkdownNote",
-      "pos": [
-        -1220,
-        10
-      ],
-      "size": [
-        600,
-        1300
-      ],
-      "flags": {},
-      "order": 0,
-      "mode": 0,
-      "inputs": [],
-      "outputs": [],
-      "title": "Model links",
-      "properties": {},
-      "widgets_values": [
-        "## pi-H3 FL2VA\n\nThis is an FL2VA (first-last-frame to video and audio) workflow. It generates a video with synchronized audio from a text prompt, optionally conditioned on a first frame, a last frame, or both.\n\n## Model links\n\n**Base model**\n\n- Download [minimax_h3_fl2va_pruned_int8_convrot.safetensors](https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/diffusion_models/minimax_h3_fl2va_pruned_int8_convrot.safetensors) and save it to\n<br>`models/diffusion_models/minimax_h3_fl2va_pruned_int8_convrot.safetensors`\n\n**pi-H3 adapters**\n\n- Download [pi_h3_2step_adapter/diffusion_pytorch_model.safetensors](https://huggingface.co/Lakonik/pi-H3/resolve/main/pi_h3_2step_adapter/diffusion_pytorch_model.safetensors) and save it to \n<br>`models/loras/pi_h3_2step_adapter.safetensors`\n\n- Download [pi_h3_4step_adapter/diffusion_pytorch_model.safetensors](https://huggingface.co/Lakonik/pi-H3/resolve/main/pi_h3_4step_adapter/diffusion_pytorch_model.safetensors) and save it to \n<br>`models/loras/pi_h3_4step_adapter.safetensors`\n\n**Text encoder**\n\n- Download [qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors](https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/text_encoders/qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors) and save it to\n<br>`models/text_encoders/qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors`\n\n**VAE**\n\n- Download [minimax_h3_video_vae_int8_convrot.safetensors](https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/vae/minimax_h3_video_vae_int8_convrot.safetensors) and save it to\n<br>`models/vae/minimax_h3_video_vae_int8_convrot.safetensors`\n\n  The video VAE only encodes the first and last frames, and decodes the video in the workflow without DWD.\n\n- Download [minimax_h3_audio_vae_fp32.safetensors](https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/vae/minimax_h3_audio_vae_fp32.safetensors) and save it to\n<br>`models/vae/minimax_h3_audio_vae_fp32.safetensors`\n\n**Model Storage Location**\n\n```\n📂 ComfyUI/\n├── 📂 models/\n│   ├── 📂 diffusion_models/\n│   │   └── minimax_h3_fl2va_pruned_int8_convrot.safetensors\n│   ├── 📂 loras/\n│   │   ├── pi_h3_2step_adapter.safetensors\n│   │   └── pi_h3_4step_adapter.safetensors\n│   ├── 📂 vae/\n│   │   ├── minimax_h3_video_vae_int8_convrot.safetensors\n│   │   └── minimax_h3_audio_vae_fp32.safetensors\n│   └── 📂 text_encoders/\n│       └── qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors\n```\n\n## Sampler steps\n\n`steps` on `pi-H3 Adapter (2 or 4 steps)` selects the adapter and its recommended `max_raw_t` (0.93 for 2 steps, 0.96 for 4 steps). `final_step_size_scale` is 0.6. `ModelSamplingMiniMaxH3` sets the video and audio shifts (12 and 3 by default).\n\n## Sparse attention\n\n`Patch Sol-Attn` (Kijai's BF16 Sol-Attn) speeds up sampling. It comes from [ComfyUI-SolAttn_triton](https://github.com/kijai/ComfyUI-SolAttn_triton): clone it into `custom_nodes` (it needs Triton; on Windows, `triton-windows`). Bypass it to use dense attention."
-      ],
-      "color": "#432",
-      "bgcolor": "#653"
-    },
-    {
       "id": 7,
       "type": "KSamplerSelect",
       "pos": [
@@ -40,7 +16,7 @@
         60
       ],
       "flags": {},
-      "order": 1,
+      "order": 0,
       "mode": 0,
       "inputs": [],
       "outputs": [
@@ -211,7 +187,7 @@
         320
       ],
       "flags": {},
-      "order": 2,
+      "order": 1,
       "mode": 0,
       "inputs": [],
       "outputs": [
@@ -251,7 +227,7 @@
         320
       ],
       "flags": {},
-      "order": 3,
+      "order": 2,
       "mode": 0,
       "inputs": [],
       "outputs": [
@@ -291,7 +267,7 @@
         320
       ],
       "flags": {},
-      "order": 4,
+      "order": 3,
       "mode": 0,
       "inputs": [],
       "outputs": [
@@ -331,7 +307,7 @@
         320
       ],
       "flags": {},
-      "order": 5,
+      "order": 4,
       "mode": 0,
       "inputs": [],
       "outputs": [
@@ -371,7 +347,7 @@
         200
       ],
       "flags": {},
-      "order": 6,
+      "order": 5,
       "mode": 0,
       "inputs": [],
       "outputs": [
@@ -419,7 +395,7 @@
         320
       ],
       "flags": {},
-      "order": 7,
+      "order": 6,
       "mode": 0,
       "inputs": [],
       "outputs": [
@@ -460,7 +436,7 @@
         320
       ],
       "flags": {},
-      "order": 8,
+      "order": 7,
       "mode": 0,
       "inputs": [],
       "outputs": [
@@ -770,7 +746,7 @@
       ],
       "size": [
         370,
-        682
+        690
       ],
       "flags": {},
       "order": 27,
@@ -807,8 +783,15 @@
           "link": 247
         },
         {
+          "name": "initial_latent",
+          "shape": 7,
+          "type": "LATENT",
+          "link": null
+        },
+        {
           "label": "segment_0",
           "name": "segments.segment_0",
+          "shape": 7,
           "type": "MINIMAX_H3_LONG_REFERENCE_SEGMENT_V2",
           "link": 239
         },
@@ -838,12 +821,6 @@
           "name": "segments.segment_4",
           "shape": 7,
           "type": "MINIMAX_H3_LONG_REFERENCE_SEGMENT_V2",
-          "link": null
-        },
-        {
-          "name": "initial_latent",
-          "shape": 7,
-          "type": "LATENT",
           "link": null
         },
         {
@@ -922,7 +899,7 @@
         320
       ],
       "flags": {},
-      "order": 9,
+      "order": 8,
       "mode": 0,
       "inputs": [],
       "outputs": [
@@ -963,7 +940,7 @@
         320
       ],
       "flags": {},
-      "order": 10,
+      "order": 9,
       "mode": 0,
       "inputs": [],
       "outputs": [
@@ -1095,7 +1072,7 @@
         320
       ],
       "flags": {},
-      "order": 11,
+      "order": 10,
       "mode": 0,
       "inputs": [],
       "outputs": [
@@ -1135,7 +1112,7 @@
         60
       ],
       "flags": {},
-      "order": 12,
+      "order": 11,
       "mode": 0,
       "inputs": [],
       "outputs": [
@@ -1169,7 +1146,7 @@
         60
       ],
       "flags": {},
-      "order": 13,
+      "order": 12,
       "mode": 0,
       "inputs": [],
       "outputs": [
@@ -1244,7 +1221,7 @@
         180
       ],
       "flags": {},
-      "order": 14,
+      "order": 13,
       "mode": 0,
       "inputs": [
         {
@@ -1289,7 +1266,7 @@
         110
       ],
       "flags": {},
-      "order": 15,
+      "order": 14,
       "mode": 0,
       "inputs": [],
       "outputs": [
@@ -1324,7 +1301,7 @@
         90
       ],
       "flags": {},
-      "order": 16,
+      "order": 15,
       "mode": 0,
       "inputs": [],
       "outputs": [
@@ -1360,7 +1337,7 @@
         60
       ],
       "flags": {},
-      "order": 17,
+      "order": 16,
       "mode": 0,
       "inputs": [],
       "outputs": [
@@ -1468,7 +1445,7 @@
       ],
       "size": [
         510,
-        960
+        160
       ],
       "flags": {},
       "order": 28,
@@ -1497,6 +1474,30 @@
         "auto",
         "auto"
       ]
+    },
+    {
+      "id": 33,
+      "type": "MarkdownNote",
+      "pos": [
+        -670,
+        -20
+      ],
+      "size": [
+        600,
+        1300
+      ],
+      "flags": {},
+      "order": 17,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [],
+      "title": "Model links",
+      "properties": {},
+      "widgets_values": [
+        "## MiniMax H3 Long Video v2 (pi-H3 / Sol)\n\nGenerate a long reference video with synchronized audio from individually authored segments using MiniMax H3 Long Reference Sampler_v2. This workflow uses a Ref2VA base model and decodes video with the Sol VAE.\n\n## Model links\n\nSave the files to the paths below to match the selections saved in this workflow. Paths are relative to your ComfyUI directory.\n\n**Base model (Ref2VA)**\n\n- [minimax_h3_ref2va_pruned_int8_convrot.safetensors](https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/diffusion_models/minimax_h3_ref2va_pruned_int8_convrot.safetensors)\n  - Save to `models/diffusion_models/minimax/minimax_h3_ref2va_pruned_int8_convrot.safetensors`.\n\n**pi-H3 adapters**\n\n- [pi-H3 model repository](https://huggingface.co/Lakonik/pi-H3) / [ComfyUI setup and examples](https://github.com/Lakonik/ComfyUI-piFlow/blob/main/docs/piH3.md)\n- [2-step adapter](https://huggingface.co/Lakonik/pi-H3/resolve/main/pi_h3_2step_adapter/diffusion_pytorch_model.safetensors)\n  - Rename to `pi_h3_2step_adapter.safetensors` and save to `models/loras/miniMaxH3/pi_h3_2step_adapter.safetensors`.\n- [4-step adapter](https://huggingface.co/Lakonik/pi-H3/resolve/main/pi_h3_4step_adapter/diffusion_pytorch_model.safetensors)\n  - Rename to `pi_h3_4step_adapter.safetensors` and save to `models/loras/miniMaxH3/pi_h3_4step_adapter.safetensors`.\n\n**LightX2V LoRA used by this workflow**\n\n- [minimax_h3_fl2v_lightx2v_turbo_4step_v0.1_comfy_resized_avg_rank_21_bf16.safetensors](https://huggingface.co/Kijai/MiniMax-H3_comfy/resolve/main/loras/minimax_h3_fl2v_lightx2v_turbo_4step_v0.1_comfy_resized_avg_rank_21_bf16.safetensors)\n  - Save to `models/loras/miniMaxH3/minimax_h3_fl2v_lightx2v_turbo_4step_v0.1_comfy_resized_avg_rank_21_bf16.safetensors`.\n\n**Text encoder**\n\n- [qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors](https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/text_encoders/qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors)\n  - Save to `models/text_encoders/minimax/qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors`.\n\n**Video VAE (Sol)**\n\n- [minimax_h3_sol_vae_int8_convrot.safetensors](https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/vae/minimax_h3_sol_vae_int8_convrot.safetensors)\n  - Save to `models/vae/minimax/minimax_h3_sol_vae_int8_convrot.safetensors`.\n\n**Audio VAE**\n\n- [minimax_h3_audio_vae_fp32.safetensors](https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/vae/minimax_h3_audio_vae_fp32.safetensors)\n  - Save to `models/vae/minimax/minimax_h3_audio_vae_fp32.safetensors`.\n\n## Main custom nodes\n\n- [ComfyUI-piFlow](https://github.com/Lakonik/ComfyUI-piFlow): provides `Load LakonLab Adapter` and `pi-Flow Scheduler` for pi-H3. [Installation instructions](https://github.com/Lakonik/ComfyUI-piFlow#installation).\n- [ComfyUI-Resolution-Selector](https://github.com/palealloy2999-prog/ComfyUI-Resolution-Selector): provides **Resolution Selector (Custom)**. [Installation instructions](https://github.com/palealloy2999-prog/ComfyUI-Resolution-Selector#installation).\n- [ComfyUI-MiniMax-H3-Long-Video](https://github.com/palealloy2999-prog/ComfyUI-MiniMax-H3-Long-Video): provides the v2 sampler and reference segment nodes.\n- [ComfyUI-KJNodes](https://github.com/kijai/ComfyUI-KJNodes): provides `Diffusion Model Loader KJ`.\n\nInstall the custom nodes, follow each repository's dependency instructions, then restart ComfyUI and reload the workflow. Select your own reference images in the Load Image nodes.\n\n## Sampler steps and sparse attention\n\n`steps` in the `pi-H3 Adapter` subgraph selects the 2-step or 4-step adapter and supplies the scheduler settings. `MiniMax H3 Sigma Shift` sets the video and audio shifts (12 and 3 here).\n\nThis saved workflow uses ComfyUI's built-in **Model Sparse Attention** (`BlockSparseAttention`) with `sol-attn`, not the separate Patch Sol-Attn node. The selected Sol VAE handles video decoding.\n"
+      ],
+      "color": "#432",
+      "bgcolor": "#653"
     }
   ],
   "links": [
@@ -1561,7 +1562,7 @@
       105,
       0,
       103,
-      6,
+      7,
       "MINIMAX_H3_LONG_REFERENCE_SEGMENT_V2"
     ],
     [
@@ -1697,7 +1698,7 @@
       137,
       0,
       103,
-      7,
+      8,
       "MINIMAX_H3_LONG_REFERENCE_SEGMENT_V2"
     ],
     [
@@ -1705,7 +1706,7 @@
       140,
       0,
       103,
-      8,
+      9,
       "MINIMAX_H3_LONG_REFERENCE_SEGMENT_V2"
     ],
     [
@@ -1713,7 +1714,7 @@
       144,
       0,
       103,
-      9,
+      10,
       "MINIMAX_H3_LONG_REFERENCE_SEGMENT_V2"
     ],
     [
@@ -2650,10 +2651,10 @@
   "config": {},
   "extra": {
     "ds": {
-      "scale": 0.5378268240343691,
+      "scale": 0.7874322530687201,
       "offset": [
-        723.5752174043591,
-        314.18134473512623
+        1040.6983132992223,
+        214.5197692594375
       ]
     },
     "frontendVersion": "1.45.21",
