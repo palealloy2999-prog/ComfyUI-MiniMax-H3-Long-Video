@@ -1,4 +1,6 @@
 import asyncio
+import copy
+import hashlib
 import inspect
 import json
 import tempfile
@@ -22,9 +24,13 @@ class V2Tests(unittest.TestCase):
         self.assertIn(v2.MiniMaxH3LongReferenceSegment, registered)
         standard = h3.MiniMaxH3ReferenceToVideo.define_schema()
         sub = v2.MiniMaxH3LongReferenceSegment.define_schema()
-        self.assertEqual([item.id for item in sub.inputs], [
+        self.assertEqual([item.id for item in sub.inputs[:-1]], [
             item.id for item in standard.inputs
             if item.id not in {"clip", "vae", "audio_vae", "width", "height"}])
+        switch = sub.inputs[-1]
+        self.assertEqual(switch.id, "inherit_previous_latent")
+        self.assertTrue(switch.default)
+        self.assertTrue(switch.optional)
         self.assertEqual(len(sub.outputs), 1)
         schema = v2.MiniMaxH3LongReferenceSamplerV2.define_schema()
         self.assertEqual(schema.display_name, "MiniMax H3 Long Reference Sampler_v2")
@@ -56,6 +62,42 @@ class V2Tests(unittest.TestCase):
         self.assertEqual(len(v2._plan_segments(
             {"segment_{}".format(i): segment() for i in range(10)}, 39, True)), 10)
         self.assertEqual(v2._plan_segments({"segment_0": segment()}, 39, True)[0][2].context_frames, 39)
+
+    def test_old_segment_and_workflow_defaults_still_inherit(self):
+        old = v2.ReferenceSegment("old", 73, "match", {}, {}, {}, {})
+        self.assertTrue(old.inherit_previous_latent)
+        old.__dict__.pop("inherit_previous_latent")
+        self.assertTrue(old.inherit_previous_latent)
+        plan = v2._plan_segments({"segment_0": old, "segment_1": old}, 22, False)
+        self.assertEqual([item[2].context_frames for item in plan], [0, 22])
+        workflow = json.loads((Path(__file__).resolve().parents[1] /
+            "sample/minimax_pi-H3-KJ-Sol_long_video.json").read_text(encoding="utf-8"))
+        old_nodes = [n for n in workflow["nodes"] if n["type"] == "MiniMaxH3LongReferenceSegment"]
+        self.assertTrue(old_nodes)
+        for node in old_nodes:
+            # The new widget is appended after the three existing widget values.
+            value = v2.MiniMaxH3LongReferenceSegment.execute(*node["widgets_values"])[0]
+            self.assertTrue(value.inherit_previous_latent)
+            self.assertEqual(value.prompt, node["widgets_values"][0])
+
+    def test_switch_graph_input_preserves_legacy_fingerprints(self):
+        graph = {
+            "1": {"class_type": "MiniMaxH3LongReferenceSegment", "inputs": {"prompt": "A", "length": 73}},
+            "2": {"class_type": "MiniMaxH3LongReferenceSamplerV2", "inputs": {"segments.segment_0": ["1", 0]}},
+        }
+        args = ("2", "segment_0", segment("A", 73), None, None, "sampler", torch.tensor([1., 0.]), None)
+        old_graph = copy.deepcopy(graph)
+        old_graph["2"]["inputs"]["ref_image_segment"] = ["1", 0]
+        base = long_nodes._generation_fingerprint(
+            old_graph, "2", None, None, "sampler", args[-2], "match", None, {}, {}, {}, {})
+        legacy_hash = hashlib.sha256(("manual-segments-v2:" + base).encode()).hexdigest()
+        self.assertEqual(v2._segment_fingerprint(graph, *args), legacy_hash)
+        for flag in (True, False):
+            graph["1"]["inputs"]["inherit_previous_latent"] = flag
+            self.assertEqual(v2._segment_fingerprint(graph, *args), legacy_hash)
+        graph["1"]["inputs"]["inherit_previous_latent"] = ["3", 0]
+        graph["3"] = {"class_type": "PrimitiveBoolean", "inputs": {"value": False}}
+        self.assertEqual(v2._segment_fingerprint(graph, *args), legacy_hash)
 
     def test_invalid_pins_and_segment_values(self):
         for values in ({}, {"segment_bad": segment()}, {"segment_0": "text"}):
@@ -283,6 +325,114 @@ class V2Tests(unittest.TestCase):
             self.assertEqual(single[3], 1)
             with long_nodes.av.open(single[2]) as container:
                 self.assertEqual(len(list(container.decode(video=0))), 124)
+
+    def test_mixed_cuts_resume_and_upscale_assembly(self):
+        prompts, sample_markers = [], []
+        values = {"segment_0": segment("A", 73), "segment_1": segment("B", 73),
+                  "segment_2": segment("C", 73, inherit_previous_latent=False),
+                  "segment_3": segment("D", 73)}
+
+        def encode(clip, prompt, *args):
+            prompts.append(prompt)
+            return [[torch.zeros(1, 1, 1), {}]]
+
+        def sample(*args):
+            marker = len(sample_markers) + 1
+            sample_markers.append(marker)
+            video, audio = args[-1]["samples"].unbind()
+            return ({"samples": long_nodes.comfy.nested_tensor.NestedTensor((
+                torch.full_like(video, marker), torch.full_like(audio, marker)))},)
+
+        def read_manifest(path):
+            return json.loads((path / "manifest.json").read_text(encoding="utf-8"))
+
+        def check_movie(path, cut_frame):
+            with long_nodes.av.open(str(path)) as container:
+                frames = list(container.decode(video=0))
+            self.assertEqual(len(frames), 292)
+            # VideoVAE ramps from black at local frame zero: a cut must retain it.
+            self.assertLess(float(frames[cut_frame].to_ndarray(format="rgb24").mean()), 4)
+            self.assertGreater(float(frames[cut_frame - 1].to_ndarray(format="rgb24").mean()), 100)
+            with long_nodes.av.open(str(path)) as container:
+                audio = container.streams.audio[0]
+                self.assertAlmostEqual(float(audio.duration * audio.time_base), 292 / 24, delta=0.04)
+
+        with tempfile.TemporaryDirectory() as directory, ExitStack() as stack:
+            stack.enter_context(mock.patch.object(long_nodes.folder_paths, "get_output_directory", return_value=directory))
+            stack.enter_context(mock.patch.object(long_nodes, "_prepare_references", return_value=([], [])))
+            stack.enter_context(mock.patch.object(long_nodes, "_conditioning", side_effect=encode))
+            stack.enter_context(mock.patch.object(long_nodes.custom_sampler.BasicGuider, "execute", return_value=("guider",)))
+            stack.enter_context(mock.patch.object(long_nodes.custom_sampler.RandomNoise, "execute", return_value=("noise",)))
+            stack.enter_context(mock.patch.object(long_nodes.custom_sampler.SamplerCustomAdvanced, "execute", side_effect=sample))
+            guide = stack.enter_context(mock.patch.object(v2, "_add_segment_continuation_guide", wraps=v2._add_segment_continuation_guide))
+
+            def run(resume=False):
+                return v2.MiniMaxH3LongReferenceSamplerV2.execute(
+                    None, None, VideoVAE(), AudioVAE(), 32, 32, "22", 7,
+                    "sampler", torch.tensor([1., 0.]), "mixed", resume, -1, 18,
+                    initial_latent={"unused": "first must start fresh"}, segments=values)
+
+            result = run()
+            source = Path(result[2]).parent
+            manifest = read_manifest(source)
+            self.assertEqual([e["context_frames"] for e in manifest["segments"]], [0, 22, 0, 22])
+            self.assertEqual(manifest["length"], 292)
+            self.assertEqual(prompts[0], "A")
+            self.assertTrue(prompts[1].endswith("\n\nB"))
+            self.assertEqual(prompts[2], "C")
+            self.assertTrue(prompts[3].endswith("\n\nD"))
+            self.assertEqual(guide.call_count, 2)
+            self.assertEqual([call.args[1]["samples"].unbind()[0][0, 0, 0, 0, 0].item()
+                              for call in guide.call_args_list], [1, 3])
+            self.assertEqual([call.args[1]["samples"].unbind()[1][0, 0, 0, 0].item()
+                              for call in guide.call_args_list], [1, 3])
+            check_movie(result[2], 146)
+
+            # Use the existing load/save/assemble path, mocking only the upscale
+            # operation by enlarging spatial latent dimensions.
+            job, count = long_nodes.MiniMaxH3LongUpscalePrepare.execute(result[2])
+            self.assertEqual(count, 4)
+            for index in range(count):
+                loaded = long_nodes.MiniMaxH3LongSegmentLoad.execute(job, index)
+                latent, token = loaded[0], loaded[6]
+                video, audio = latent["samples"].unbind()
+                enlarged = {"samples": long_nodes.comfy.nested_tensor.NestedTensor((
+                    video.repeat_interleave(2, dim=-2).repeat_interleave(2, dim=-1), audio))}
+                progress = long_nodes.MiniMaxH3LongSegmentSave.execute(enlarged, token)[0]
+            assembled = long_nodes.MiniMaxH3LongUpscaleAssemble.execute(progress, VideoVAE(), AudioVAE(), 18)
+            check_movie(assembled[2], 146)
+            self.assertEqual([e["context_frames"] for e in read_manifest(Path(assembled[2]).parent)["segments"]], [0, 22, 0, 22])
+
+            # First-segment toggle has no effective impact and must keep all caches.
+            values["segment_0"] = segment("A", 73, inherit_previous_latent=False)
+            run(True)
+            self.assertEqual(len(sample_markers), 4)
+            self.assertTrue(all(e["status"] == "reused" for e in read_manifest(source)["segments"]))
+
+            # Changing C regenerates C and D while keeping A and B.
+            values["segment_2"] = segment("C", 73, inherit_previous_latent=True)
+            run(True)
+            self.assertEqual(len(sample_markers), 6)
+            self.assertEqual([e["status"] for e in read_manifest(source)["segments"]],
+                             ["reused", "reused", "generated", "generated"])
+            values["segment_2"] = segment("C", 73, inherit_previous_latent=False)
+            run(True)
+            self.assertEqual(len(sample_markers), 8)
+
+            # Resume after C: D still guides from C, even though C was a cut.
+            (source / "latents/segment_0003.safetensors").unlink()
+            partial = read_manifest(source)
+            partial["status"] = "sampling"
+            partial["segments"] = partial["segments"][:3]
+            long_nodes._atomic_json(source / "manifest.json", partial)
+            before_calls = guide.call_count
+            run(True)
+            self.assertEqual(len(sample_markers), 9)
+            self.assertEqual(guide.call_count, before_calls + 1)
+            self.assertEqual(guide.call_args.args[1]["samples"].unbind()[0][0, 0, 0, 0, 0].item(), 7)
+            self.assertEqual(guide.call_args.args[1]["samples"].unbind()[1][0, 0, 0, 0].item(), 7)
+            self.assertEqual([e["status"] for e in read_manifest(source)["segments"]],
+                             ["reused", "reused", "reused", "generated"])
 
 
 if __name__ == "__main__":

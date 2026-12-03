@@ -57,6 +57,7 @@ class ReferenceSegment:
     ref_videos: dict
     ref_video_audios: dict
     ref_audios: dict
+    inherit_previous_latent: bool = True
 
 
 class MiniMaxH3LongReferenceSegment(io.ComfyNode):
@@ -70,6 +71,9 @@ class MiniMaxH3LongReferenceSegment(io.ComfyNode):
         length.tooltip = (
             "Delivered frame count at 24 fps. One sampling pass; guide frames and "
             "H3 grid padding are added internally and removed from the final video.")
+        inputs.append(io.Boolean.Input(
+            "inherit_previous_latent", default=True, optional=True,
+            tooltip="At this segment's start, use the preceding segment's video/audio latent as a continuation guide. Disable for a hard cut. The first segment starts fresh."))
         return io.Schema(
             node_id="MiniMaxH3LongReferenceSegment",
             display_name="MiniMax H3 Long Reference Segment",
@@ -81,13 +85,16 @@ class MiniMaxH3LongReferenceSegment(io.ComfyNode):
 
     @classmethod
     def execute(cls, prompt, length, ref_image_size="match", ref_images=None,
-                ref_videos=None, ref_video_audios=None, ref_audios=None):
+                ref_videos=None, ref_video_audios=None, ref_audios=None,
+                inherit_previous_latent=True):
         if not isinstance(prompt, str):
             raise ValueError("segment prompt must be text")
         if type(length) is not int or not 5 <= length <= 3600:
             raise ValueError("segment length must be an integer from 5 to 3600 frames")
         if ref_image_size not in ("match", "max"):
             raise ValueError("ref_image_size must be match or max")
+        if type(inherit_previous_latent) is not bool:
+            raise ValueError("inherit_previous_latent must be a boolean")
         images = _ordered_inputs(ref_images, "ref_image_", 9)
         videos = _ordered_inputs(ref_videos, "ref_video_", 3)
         soundtracks = _ordered_inputs(ref_video_audios, "ref_video_audio_", 3)
@@ -96,7 +103,8 @@ class MiniMaxH3LongReferenceSegment(io.ComfyNode):
             if "ref_video_" + name.rsplit("_", 1)[-1] not in videos:
                 raise ValueError("reference video audio requires the same-numbered reference video")
         return io.NodeOutput(ReferenceSegment(
-            prompt, length, ref_image_size, images, videos, soundtracks, audios))
+            prompt, length, ref_image_size, images, videos, soundtracks, audios,
+            inherit_previous_latent))
 
 
 def _plan_segments(values, context_frames, has_initial_latent):
@@ -108,8 +116,8 @@ def _plan_segments(values, context_frames, has_initial_latent):
     for index, (pin, value) in enumerate(ordered.items()):
         if not isinstance(value, ReferenceSegment):
             raise ValueError("{} must come from MiniMax H3 Long Reference Segment".format(pin))
-        context = context_frames if index or has_initial_latent else 0
-        if index:
+        context = context_frames if (index or has_initial_latent) and getattr(value, "inherit_previous_latent", True) else 0
+        if index and context:
             previous_segment = result[-1][2]
             available = previous_segment.context_frames + previous_segment.output_frames
             context = max(frames for frames in (5, 22, 39) if frames <= min(context, available))
@@ -125,8 +133,17 @@ def _segment_fingerprint(graph, unique_id, pin, value, model, clip, sampler,
     # Include only this segment's source graph, so editing a later segment can
     # reuse the preceding checkpoints. Still include all shared model inputs.
     if isinstance(graph, dict) and str(unique_id) in graph:
+        # The effective switch is already represented by context_frames in the
+        # checkpoint lineage. Omit the new input from graph hashes so missing,
+        # default ON and changes to the first segment keep compatible caches.
+        graph = {node_id: {**node, "inputs": {
+            name: item for name, item in node.get("inputs", {}).items()
+            if name != "inherit_previous_latent"}}
+            if node.get("class_type") == "MiniMaxH3LongReferenceSegment" else node
+            for node_id, node in graph.items()}
         root = graph[str(unique_id)]
         inputs = dict(root.get("inputs", {}))
+        inputs.pop("initial_latent", None)
         link = inputs.get("segments." + pin, inputs.get(pin))
         inputs["ref_image_segment"] = link
         graph = {**graph, str(unique_id): {**root, "inputs": inputs}}
@@ -178,6 +195,8 @@ class MiniMaxH3LongReferenceSamplerV2(io.ComfyNode):
                    "ref_videos", "ref_video_audios", "ref_audios", "prompt_plan"}
         inputs = [item for item in original.inputs if item.id not in removed]
         next(item for item in inputs if item.id == "cache_name").default = "h3_long_video_v2"
+        next(item for item in inputs if item.id == "initial_latent").tooltip = (
+            "Retained for saved workflow compatibility. The v2 sampler always starts its first segment fresh.")
         inputs.append(io.Autogrow.Input(
             "segments", optional=True, template=io.Autogrow.TemplatePrefix(
                 input=LONG_H3_REFERENCE_SEGMENT.Input("segment"),
@@ -195,18 +214,15 @@ class MiniMaxH3LongReferenceSamplerV2(io.ComfyNode):
     def execute(cls, model, clip, vae, audio_vae, width, height, context_frames,
                 noise_seed, sampler, sigmas, cache_name, resume,
                 reroll_from_segment, crf, initial_latent=None, segments=None):
+        initial_latent = None
         if not (32 <= width <= 4096 and 32 <= height <= 4096) or width % 32 or height % 32:
             raise ValueError("width and height must be multiples of 32 from 32 to 4096")
         context_frames = int(context_frames)
         if context_frames not in (22, 39):
             raise ValueError("context_frames must be 22 or 39")
-        plan = _plan_segments(segments, context_frames, initial_latent is not None)
+        plan = _plan_segments(segments, context_frames, False)
         if not -1 <= reroll_from_segment < len(plan):
             raise ValueError("reroll_from_segment must be -1 or a connected segment index")
-        if initial_latent is not None:
-            video, _ = legacy._streams(initial_latent)
-            if video.shape[3] * 16 != height or video.shape[4] * 16 != width:
-                raise ValueError("initial_latent resolution does not match width and height")
         hidden = cls.hidden
         graph = hidden.prompt if hidden is not None else None
         unique_id = hidden.unique_id if hidden is not None else None
@@ -219,7 +235,7 @@ class MiniMaxH3LongReferenceSamplerV2(io.ComfyNode):
         project, master_path, relative_folder = legacy._output_paths(cache_name, resume, width, height)
         paths = [project / "latents" / "segment_{:04d}.safetensors".format(segment.index)
                  for _, _, segment in plan]
-        predecessor = "initial" if initial_latent is not None else "root"
+        predecessor = "root"
         expected = []
         for (_, value, segment), fingerprint in zip(plan, fingerprints):
             prompt_hash = legacy._prompt_hash(value.prompt)

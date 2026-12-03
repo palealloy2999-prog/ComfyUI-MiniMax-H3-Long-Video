@@ -10,6 +10,12 @@ Experimental long-form MiniMax H3 reference-video generation for current ComfyUI
 
 Connect one **MiniMax H3 Long Reference Segment** per segment to **MiniMax H3 Long Reference Sampler_v2**. The `segments` pins grow dynamically up to 10 connections and execute in numeric pin order. Each connected segment performs exactly one sampling pass; prompts and durations are never automatically split.
 
+Each segment's `inherit_previous_latent` switch controls whether it starts with the preceding segment's video/audio latent guide. It defaults to ON, including saved workflows without this setting. Turning it OFF for a later segment generates fresh content from that segment's prompt and references and joins. The first segment always starts fresh, regardless of the switch.
+
+For example, **A → B (ON) → C (OFF) → D (ON)** means B inherits A and D inherits C. Mix long takes and hard cuts in one MP4. Each prompt starts at local time zero and each segment contributes exactly its specified `length` frames. Cut segments retain their first frame, including when reassembled after latent upscaling.
+
+With `resume`, changing a later segment's switch regenerates that segment and everything after it while reusing earlier compatible checkpoints. Changing only the first segment's switch does not trigger regeneration.
+
 Reference videos containing 1–4 frames are extended to H3's five-frame minimum by holding their last frame. Empty videos report the segment and reference pin that needs a nonempty input. For a still-image reference, use `ref_images`.
 
 The segment node has the standard **MiniMax H3 Reference to Video** inputs except `clip`, `vae`, `audio_vae`, `width`, and `height`, with one custom `segment` output. It accepts a prompt, `length` in frames at 24 fps, reference image sizing, up to 9 images, 3 videos, their matching soundtracks, and 3 standalone audio references. References are optional and apply only to that segment; reference numbering restarts in each segment. Videos use IMAGE batches at 24 fps, as in the standard node.
