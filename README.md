@@ -26,6 +26,8 @@ Write ordinary H3 prompts with timestamps starting at **0 in every segment**. Th
 
 Outputs remain `video`, `last_latent`, `master_path`, and `segment_count`. Checkpoints, `resume`, and zero-based `reroll_from_segment` work per connected segment. Editing a segment invalidates it and subsequent segments while preserving earlier compatible checkpoints. The default bundle is `output/h3_long_video_v2/`, also usable by the latent upscale nodes. The v1 sampler and saved workflows retain their behavior.
 
+`reroll_from_segment` is used only with `resume` enabled: `-1` automatically resumes missing or incompatible segments; `N` regenerates segment `N` onward. With `resume` disabled, its value is ignored and all connected segments are generated fresh.
+
 Continuation guides exclude the preceding segment's discarded tail padding. Audio ends at the delivered endpoint; video uses complete native latent tokens ending at or before it (up to three frames earlier), with their timeline offset preserved. `resume` regenerates continuation checkpoints created before this correction; compatible first-segment checkpoints can still be reused.
 
 **Upscale limitation:** when a short preceding latent reduces the continuation guide to 5 frames, generation and MP4 assembly work, but the latent upscale nodes reject that bundle (`invalid segment lengths`). Those nodes currently accept only 0, 22, or 39 context frames. Use sufficiently long segments to retain the selected 22/39-frame guide if you plan to upscale the bundle.

@@ -873,7 +873,7 @@ class MiniMaxH3LongReferenceSampler(io.ComfyNode):
                 io.Sigmas.Input("sigmas"),
                 io.String.Input("cache_name", default="h3_long_video",
                                 tooltip="Output-relative bundle folder. Supports Save Video patterns, for example h3_long_video/%seed.seed%/. Existing folders become _2, _3, and so on unless resume is enabled."),
-                io.Boolean.Input("resume", default=False,
+                io.Boolean.Input("resume", default=False, label_on="on", label_off="off",
                                  tooltip="Reuse compatible segment checkpoints. Missing or incompatible later segments are regenerated."),
                 io.Int.Input("reroll_from_segment", default=-1, min=-1, max=999, step=1,
                              tooltip="With resume enabled: -1 resumes the first missing segment; N keeps segments before N and regenerates N onward."),
@@ -1117,7 +1117,7 @@ class MiniMaxH3LongLatentUpscale(io.ComfyNode):
                 io.Combo.Input("precision", options=["fp32", "fp16", "bf16"], default="fp16"),
                 io.String.Input("output_cache_name", default="h3_long_upscaled",
                                 tooltip="Output-relative bundle folder for upscaled checkpoints and master.mp4. Save Video patterns are supported."),
-                io.Boolean.Input("resume", default=False,
+                io.Boolean.Input("resume", default=False, label_on="on", label_off="off",
                                  tooltip="Reuse upscaled checkpoints whose source and settings still match."),
                 io.Int.Input("reroll_from_segment", default=-1, min=-1, max=999, step=1,
                              tooltip="With resume enabled: -1 processes only missing or incompatible segments; N regenerates N onward."),
@@ -1283,7 +1283,7 @@ class MiniMaxH3LongUpscalePrepare(io.ComfyNode):
             inputs=[
                 io.String.Input("master_path", default="h3_long_video/master.mp4",
                                 tooltip="Connect MiniMax H3 Long Reference Sampler's master_path, or enter a Long H3 bundle folder, manifest.json, or master.mp4 inside the ComfyUI output folder."),
-                io.Boolean.Input("resume", default=False, advanced=True,
+                io.Boolean.Input("resume", default=False, label_on="on", label_off="off", advanced=True,
                                  tooltip="Continue the newest incomplete upscale bundle under this source and process only its missing segments. Use the same upscale workflow settings."),
             ],
             outputs=[

@@ -221,8 +221,15 @@ class MiniMaxH3LongReferenceSamplerV2(io.ComfyNode):
         if context_frames not in (22, 39):
             raise ValueError("context_frames must be 22 or 39")
         plan = _plan_segments(segments, context_frames, False)
+        # Reroll selects checkpoints to preserve only when resuming. A fresh
+        # run must not reject a stale index after segment pins are removed.
+        if not resume:
+            reroll_from_segment = -1
         if not -1 <= reroll_from_segment < len(plan):
-            raise ValueError("reroll_from_segment must be -1 or a connected segment index")
+            raise ValueError(
+                "reroll_from_segment must be -1 or a connected segment index "
+                "(0 to {} for {} connected segments); got {}. "
+                "Set -1 to resume automatically.".format(len(plan) - 1, len(plan), reroll_from_segment))
         hidden = cls.hidden
         graph = hidden.prompt if hidden is not None else None
         unique_id = hidden.unique_id if hidden is not None else None

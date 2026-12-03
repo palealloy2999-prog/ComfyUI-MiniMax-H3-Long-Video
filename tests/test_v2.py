@@ -293,6 +293,25 @@ class V2Tests(unittest.TestCase):
             run(True)
             self.assertEqual(len(latents), 5)
 
+            # A fresh second run must ignore a leftover resume-only reroll
+            # index, even after reducing the number of connected segments.
+            run(False, 5)
+            self.assertEqual(len(latents), 7)
+            values.pop("segment_1")
+            run(False, 5)
+            self.assertEqual(len(latents), 8)
+            run(True)
+            self.assertEqual(len(latents), 8)
+
+            # With resume enabled, invalid indices must still fail before
+            # changing existing checkpoints, prompts, or the manifest.
+            before = {path: path.read_bytes() for path in project.rglob("*") if path.is_file()}
+            for reroll in (-2, 1, 5):
+                with self.subTest(reroll=reroll), self.assertRaisesRegex(ValueError, "reroll_from_segment"):
+                    run(True, reroll)
+            self.assertEqual({path: path.read_bytes() for path in project.rglob("*") if path.is_file()}, before)
+            self.assertEqual(len(latents), 8)
+
 
     def test_v2_assembles_exact_frame_count_with_real_checkpoint_and_mp4_io(self):
         with tempfile.TemporaryDirectory() as directory, ExitStack() as stack:
